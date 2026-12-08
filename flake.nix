@@ -1,5 +1,5 @@
 {
-  description = "Claude Code and opencode in a bubblewrap jail";
+  description = "Claude Code, opencode and goose in a bubblewrap jail";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -33,7 +33,7 @@
           agents = mkAgents { inherit pkgs; };
         in
         {
-          inherit (agents) claude-code opencode;
+          inherit (agents) claude-code opencode goose;
           default = agents.claude-code;
         }
       );

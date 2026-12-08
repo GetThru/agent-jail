@@ -9,6 +9,7 @@
   extraJailOptions ? _: [ ],
   claude-code ? llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code,
   opencode ? llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode,
+  goose ? llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.goose-cli,
 }:
 let
   jail = jail-nix.lib.init pkgs;
@@ -144,6 +145,18 @@ in
       "~/.config/opencode"
       "~/.local/share/opencode"
       "~/.local/state/opencode"
+    ];
+  };
+
+  # goose stores auth, config and session history under the XDG directories,
+  # so it needs no state files.
+  goose = makeAgent {
+    name = "goose";
+    package = goose;
+    stateDirs = [
+      "~/.config/goose"
+      "~/.local/share/goose"
+      "~/.local/state/goose"
     ];
   };
 }
