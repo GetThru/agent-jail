@@ -95,6 +95,24 @@ let
         done < <(${pkgs.findutils}/bin/find "$HOME/.config/zk" -type l -print0)
       fi
     '')
+    # silo, a workspace manager, runs a daemon with a socket in
+    # $XDG_RUNTIME_DIR/silo, and each agent reports its state there through
+    # hooks or a plugin. When that directory exists, bind it and set
+    # XDG_RUNTIME_DIR, which the jail otherwise leaves unset. Bind the
+    # directory, not the socket: a restart of the daemon replaces the socket,
+    # and a bind of the old one keeps the new one from the agent until the
+    # agent restarts. Without the directory the jail binds nothing.
+    (try-fwd-env "SILO_WORKSPACE")
+    (add-runtime ''
+      if [ -n "''${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR/silo" ]; then
+        RUNTIME_ARGS+=(--bind "$XDG_RUNTIME_DIR/silo" "$XDG_RUNTIME_DIR/silo")
+        RUNTIME_ARGS+=(--setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR")
+      fi
+    '')
+    # goose finds user plugins in ~/.agents/plugins, as it does outside the
+    # jail. Read-only, because the agent runs them and has no reason to change
+    # them.
+    (try-readonly (noescape "~/.agents/plugins"))
   ];
 
   # jail.nix's `readwrite` fails on a missing path, so the wrapper creates the
