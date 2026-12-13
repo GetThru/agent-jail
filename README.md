@@ -50,5 +50,11 @@ jail.
 Tell the agent about the notebook in your own `~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`, or goose's global
 hints at `~/.config/goose/.goosehints`, because the jail gives the agent only the variable.
 
+When `$XDG_RUNTIME_DIR/silo` exists, as it does while the silo workspace manager runs, the jail binds that directory,
+sets `XDG_RUNTIME_DIR` to the same path, and forwards `SILO_WORKSPACE`, so an agent's hooks or plugin can reach silo's
+socket. Without the directory the jail binds nothing for silo.
+
+The jail binds `~/.agents/plugins` read-only, so goose finds your user plugins as it does outside the jail.
+
 Without a flake of your own, run `nix run github:GetThru/agent-jail#claude-code` or
 `nix run github:GetThru/agent-jail#goose`.
