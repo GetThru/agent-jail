@@ -41,6 +41,10 @@ macOS, the flake gives the agents without a jail.
 
 ## Notes
 
+In a linked git worktree, `.git` is a file that points at the main repository's git directory. The jail asks git
+for that directory at launch and binds it read-write when it lies outside the current directory, so git works in a
+worktree such as `.worktrees/<branch>`.
+
 Set `ZK_NOTEBOOK_DIR` to the root of a [zk](https://github.com/zk-org/zk) notebook before you start an agent. The jail
 then binds the notebook read-write, forwards the variable, and binds `~/.config/zk` read-only. When `~/.config/zk` holds
 a link to the Nix store, as home-manager writes, the jail binds the target of the link. The `zk` command is on the

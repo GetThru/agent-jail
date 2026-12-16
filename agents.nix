@@ -53,6 +53,21 @@ let
     # "/git", which does not exist, so the bind does nothing.
     (try-fwd-env "XDG_CONFIG_HOME")
     (try-readonly (noescape "~/.config/git"))
+    # In a linked worktree, or a checkout made with --separate-git-dir, .git is
+    # a file that points at a git directory outside the current directory, so
+    # `mount-cwd` leaves the objects and refs out of the jail and every git
+    # command fails with "not a git repository". Ask git on the host for the
+    # common directory, which holds the objects, the refs and the worktree's
+    # own directory under worktrees/, and bind it read-write when it lies
+    # outside the current directory.
+    (add-runtime ''
+      if common=$(${pkgs.git}/bin/git -C "$PWD" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+        case "$common/" in
+          "$PWD"/*) ;;
+          *) RUNTIME_ARGS+=(--bind "$common" "$common") ;;
+        esac
+      fi
+    '')
     (unsafe-add-raw-args "--dev-bind /dev/tty /dev/tty")
     # npm installs a bin shim that opens with `#!/usr/bin/env node`, and bwrap
     # mounts no /usr, so every npx MCP server dies with "bad interpreter". Bind
