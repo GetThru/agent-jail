@@ -117,7 +117,10 @@ let
     # directory, not the socket: a restart of the daemon replaces the socket,
     # and a bind of the old one keeps the new one from the agent until the
     # agent restarts. Without the directory the jail binds nothing.
+    # SILO_PROCESS names the agent's own entry in silo, so that two agents in
+    # one workspace each keep their own state.
     (try-fwd-env "SILO_WORKSPACE")
+    (try-fwd-env "SILO_PROCESS")
     (add-runtime ''
       if [ -n "''${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR/silo" ]; then
         RUNTIME_ARGS+=(--bind "$XDG_RUNTIME_DIR/silo" "$XDG_RUNTIME_DIR/silo")
